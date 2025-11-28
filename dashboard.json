@@ -1,0 +1,230 @@
+{
+  "name": "dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dashboard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "897f3943-7781-43d5-80b1-e2ba2bc044d2",
+      "name": "Webhook",
+      "webhookId": "64cd190b-d704-460a-bb40-9968c6d59f02"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uUEZYlRLZr0nKeOyuweWr_PkW5QpNbTBWuujygFadZU",
+          "mode": "list",
+          "cachedResultName": "attendance_database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uUEZYlRLZr0nKeOyuweWr_PkW5QpNbTBWuujygFadZU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 625476762,
+          "mode": "list",
+          "cachedResultName": "Students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uUEZYlRLZr0nKeOyuweWr_PkW5QpNbTBWuujygFadZU/edit#gid=625476762"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        0
+      ],
+      "id": "eed242f6-8ae4-4430-bb19-6c5f0cbc41db",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eelAMi5wQGaPjZEE",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n\nconst students = $items(\"Get row(s) in sheet\").map(item => item.json);\n\nconst student = students.find(s =>\n  s.student_id == body.student_id && s.password == body.password\n);\n\nif (!student) {\n  return [{ json: { success: false, message: \"Invalid ID or Password\" } }];\n}\n\nreturn [{\n  json: {\n    success: true,\n    student_id: student.student_id,\n    name: student.name,\n    class: student.class,\n    roll: student.roll,\n    date: new Date().toLocaleDateString(\"en-GB\"),\n    month: new Date().toLocaleString('en-US', { month: 'long' }),\n    status: \"Present\"\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        0
+      ],
+      "id": "ef1d5554-0011-4b36-b3ca-c368c18e645e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1uUEZYlRLZr0nKeOyuweWr_PkW5QpNbTBWuujygFadZU",
+          "mode": "list",
+          "cachedResultName": "attendance_database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uUEZYlRLZr0nKeOyuweWr_PkW5QpNbTBWuujygFadZU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2045037425,
+          "mode": "list",
+          "cachedResultName": "Attendance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uUEZYlRLZr0nKeOyuweWr_PkW5QpNbTBWuujygFadZU/edit#gid=2045037425"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student_id": "={{$json.student_id}}",
+            "date": "={{ $now.toFormat('dd') }}",
+            "month": "={{ $now.toFormat('MM') }}",
+            "status": "Present"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "student_id",
+              "displayName": "student_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month",
+              "displayName": "month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        0
+      ],
+      "id": "9a23d498-c972-42c5-957d-40765f345941",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eelAMi5wQGaPjZEE",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseKey": "={   \"success\": true,   \"message\": \"Attendance marked successfully\",   \"student_id\": \"={{$json.student_id}}\",   \"date\": \"={{$json.date}}\",   \"month\": \"={{$json.month}}\" }"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        912,
+        0
+      ],
+      "id": "d2ad0d64-b597-48ea-840b-d5eadeadd390",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e198b3ce-ffa6-4f6f-86aa-95cae282e4c2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4f2f9e3d77b8a087f72fd7ca4f9bb9fac749eaf701e87603123be2dbeb051698"
+  },
+  "id": "nu56lv1NGvUz9ziZ",
+  "tags": []
+}

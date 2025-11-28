@@ -1,0 +1,137 @@
+{
+  "name": "login",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "=POST",
+        "path": "=login",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        -16
+      ],
+      "id": "8a949784-ed7d-498b-a25f-c389065dfa3e",
+      "name": "Webhook",
+      "webhookId": "c21420a0-962a-41d8-85ef-152ea75dd9a4"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uUEZYlRLZr0nKeOyuweWr_PkW5QpNbTBWuujygFadZU",
+          "mode": "list",
+          "cachedResultName": "attendance_database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uUEZYlRLZr0nKeOyuweWr_PkW5QpNbTBWuujygFadZU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 625476762,
+          "mode": "list",
+          "cachedResultName": "Students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uUEZYlRLZr0nKeOyuweWr_PkW5QpNbTBWuujygFadZU/edit#gid=625476762"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        -16
+      ],
+      "id": "6bead104-b43b-4060-aa87-f5078a521ea3",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qPMKUuTG8ZftU8Rf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input from webhook\nconst input = $json;\nconst studentId = input.student_id;\nconst password = input.password;\n\n// Get all rows from Google Sheets\nconst rows = $items(\"Get row(s) in sheet\");\n\n// rows is an array of objects\nlet match = null;\n\nfor (const item of rows) {\n  const r = item.json;\n\n  if (String(r.student_id) === String(studentId) && r.password === password) {\n    match = r;\n    break;\n  }\n}\n\nif (!match) {\n  return [\n    {\n      json: {\n        success: false,\n        message: \"Invalid student_id or password\"\n      }\n    }\n  ];\n}\n\nreturn [\n  {\n    json: {\n      success: true,\n      message: \"Login successful\",\n      student: match\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        -16
+      ],
+      "id": "fa11d74c-b763-4b1b-ba7f-8c7843aa596a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": "={{ 200 }}",
+          "responseKey": "={{$json}}\n"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        736,
+        -16
+      ],
+      "id": "913218db-968a-49d1-93ed-bcf0448d236d",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a871cc8a-4238-4129-b373-16a25f93bdb6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4f2f9e3d77b8a087f72fd7ca4f9bb9fac749eaf701e87603123be2dbeb051698"
+  },
+  "id": "CeUAsv3fJ6ciYmH3",
+  "tags": []
+}
